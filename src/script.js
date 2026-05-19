@@ -9,16 +9,42 @@ const balanceEl = document.getElementById("balance");
 
 let balance = 0;
 
-// Funktion för att lägga till transaktion
+// Skapa ett felmeddelande-element
+const errorMsg = document.createElement("p");
+errorMsg.style.color = "red";
+errorMsg.style.fontWeight = "bold";
+errorMsg.style.marginTop = "0.5rem";
+amountInput.parentElement.appendChild(errorMsg);
+
+function showError(message) {
+    errorMsg.textContent = message;
+    setTimeout(() => {
+        errorMsg.textContent = "";
+    }, 3000);
+}
+
 function addTransaction(type) {
     const desc = descInput.value.trim();
     const amountValue = amountInput.value.trim();
     const amount = Number(amountValue);
 
     // Validering
-    if (!desc || !amountValue || isNaN(amount)) {
+    if (!desc || !amountValue) {
+        showError("Fyll i både beskrivning och belopp!");
         return;
     }
+
+    if (isNaN(amount)) {
+        showError("Beloppet måste vara ett tal, inte text!");
+        return;
+    }
+
+    if (amount <= 0) {
+        showError("Beloppet måste vara större än noll!");
+        return;
+    }
+
+    errorMsg.textContent = "";
 
     const li = document.createElement("li");
 
@@ -32,14 +58,11 @@ function addTransaction(type) {
         balance -= amount;
     }
 
-    // Uppdatera saldo
     balanceEl.textContent = balance.toString();
 
-    // Töm inputfält
     descInput.value = "";
     amountInput.value = "";
 }
 
-// Event Listeners
 incomeBtn.addEventListener("click", () => addTransaction("income"));
 expenseBtn.addEventListener("click", () => addTransaction("expense"));
